@@ -52,6 +52,7 @@ func Run(db *sqlx.DB) error {
 
 	// QueryService
 	authQueryService := query.NewAuthQueryService(db)
+	yweetQueryService := query.NewYweetQueryService(db)
 
 	// UseCase
 	userCreateUseCase := user.NewUserCreateUseCase(
@@ -65,13 +66,14 @@ func Run(db *sqlx.DB) error {
 		userRepo,
 		transactor,
 	)
+	yweetGetUseCase := yweet.NewGetYweetUseCase(yweetQueryService)
 	timelinesQueryService := query.NewTimelinesQueryService(db)
 	publicTimelineUseCase := timeline.NewPublicTimelineUseCase(timelinesQueryService)
 
 	// Handler
 	userHandler := api_user.NewUserHandler(userCreateUseCase)
 	authHandler := api_auth.NewAuthHandler(loginUseCase)
-	yweetHandler := api_yweet.NewYweetHandler(yweetPostUseCase)
+	yweetHandler := api_yweet.NewYweetHandler(yweetPostUseCase, yweetGetUseCase)
 	timelinesHandler := timelines.NewTimelinesHandler(publicTimelineUseCase)
 
 	// ルーターの設定
@@ -103,6 +105,7 @@ func Run(db *sqlx.DB) error {
 		// yweet関連
 		r.Route("/yweets", func(r chi.Router) {
 			r.Post("/", yweetHandler.PostYweet)
+			r.Get("/{id}", yweetHandler.GetYweet)
 		})
 
 		// ヘルスチェック

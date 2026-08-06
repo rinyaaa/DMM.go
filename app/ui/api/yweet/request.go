@@ -10,3 +10,7 @@ package yweet
 type PostYweetRequest struct {
 	Content string `json:"yweet"`
 }
+
+type GetYweetRequest struct {
+	YweetID uint64 `json:"yweet_id"`
+}

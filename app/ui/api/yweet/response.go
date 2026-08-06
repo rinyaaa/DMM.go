@@ -2,6 +2,7 @@ package yweet
 
 import (
 	"yatter-backend-go/app/domain/object/user"
+	"yatter-backend-go/app/usecase/query"
 	"yatter-backend-go/app/usecase/yweet"
 )
 
@@ -53,5 +54,31 @@ func toPostYweetResponse(result *yweet.PostYweetResult) *PostYweetResponse {
 		User:      toUserResponse(result.User),
 		Content:   result.Yweet.Content(),
 		CreatedAt: result.Yweet.CreatedAt().Format("2006-01-02T15:04:05.000Z"),
+	}
+}
+
+type GetYweetResponse struct {
+	ID        uint64        `json:"id"`
+	User      *UserResponse `json:"user"`
+	Content   string        `json:"content"`
+	CreatedAt string        `json:"created_at"`
+}
+
+func toGetYweetResponse(result *query.Yweet) *GetYweetResponse {
+	return &GetYweetResponse{
+		ID: result.ID,
+		User: &UserResponse{
+			ID:             result.UserID,
+			Username:       result.UserName,
+			DisplayName:    "",
+			CreatedAt:      result.UserCreatedAt.Format("2006-01-02T15:04:05.000Z"),
+			FollowersCount: 0,
+			FollowingCount: 0,
+			Note:           "",
+			Avatar:         "",
+			Header:         "",
+		},
+		Content:   result.Content,
+		CreatedAt: result.CreatedAt.Format("2006-01-02T15:04:05.000Z"),
 	}
 }
