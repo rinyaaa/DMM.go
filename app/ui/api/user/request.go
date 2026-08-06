@@ -13,3 +13,7 @@ type PostUsersRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
 }
+
+type GetUserRequest struct {
+	Username string `json:"username"`
+}
