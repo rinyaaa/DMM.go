@@ -44,7 +44,7 @@ func (ur *UserRepoImpl) FindByUsername(ctx context.Context, username string) (*u
 		return nil, err
 	}
 
-	usr, err := user.ReconstructUser(dbUser.ID, dbUser.Username, dbUser.PasswordHash, dbUser.CreatedAt)
+	usr, err := user.ReconstructUser(dbUser.ID, dbUser.Username, dbUser.PasswordHash, dbUser.CreatedAt, "", "", "", "")
 	if err != nil {
 		return nil, err
 	}
@@ -57,6 +57,10 @@ type insertedUserDTO struct {
 	Username     string    `db:"username"`
 	PasswordHash string    `db:"password_hash"`
 	CreatedAt    time.Time `db:"created_at"`
+	DisplayName  string    `db:"display_name"`
+	Note         string    `db:"note"`
+	Avatar       string    `db:"avatar"`
+	Header       string    `db:"header"`
 }
 
 func (ur *UserRepoImpl) Insert(ctx context.Context, pendingUser *user.PendingUser) (*user.User, error) {
@@ -67,7 +71,7 @@ func (ur *UserRepoImpl) Insert(ctx context.Context, pendingUser *user.PendingUse
 
 	insertResult, err := tx.ExecContext(
 		ctx,
-		`INSERT INTO user (username, password_hash, display_name, avatar, header, note) VALUES (?, ?, ?, ?, ?, ?)`,
+		`INSERT INTO user (username, display_name, avatar, header, note) VALUES (?, ?, ?, ?, ?, ?)`,
 		pendingUser.Username(),
 		pendingUser.PasswordHash(),
 		"",
@@ -85,16 +89,50 @@ func (ur *UserRepoImpl) Insert(ctx context.Context, pendingUser *user.PendingUse
 	}
 
 	var insertedUserDTO insertedUserDTO
-	err = tx.GetContext(ctx, &insertedUserDTO, `SELECT id, username, password_hash, created_at FROM user WHERE id = ?`, userID)
+	err = tx.GetContext(ctx, &insertedUserDTO, `SELECT id, username, password_hash, created_at, display_name, avatar, header, note FROM user WHERE id = ?`, userID)
 	if err != nil {
 		// NOTE: インサート済みであるはずなので、 sql.NoRows の場合でもエラーとして返す
 		return nil, err
 	}
 
-	usr, err := user.ReconstructUser(uint64(userID), insertedUserDTO.Username, insertedUserDTO.PasswordHash, insertedUserDTO.CreatedAt)
+	usr, err := user.ReconstructUser(uint64(userID), insertedUserDTO.Username, insertedUserDTO.PasswordHash, insertedUserDTO.CreatedAt, insertedUserDTO.DisplayName, insertedUserDTO.Note, insertedUserDTO.Avatar, insertedUserDTO.Header)
 	if err != nil {
 		return nil, err
 	}
 
 	return usr, nil
+}
+
+func (ur *UserRepoImpl) Update(ctx context.Context, updatedUser *user.User) (*user.User, error) {
+	tx, err := transaction.FetchTransaction(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	_, err = tx.ExecContext(
+		ctx,
+		`UPDATE user SET display_name = ?, note = ?, avatar = ?, header = ? WHERE id = ?`,
+		updatedUser.DisplayName(),
+		updatedUser.Note(),
+		updatedUser.Avatar(),
+		updatedUser.Header(),
+		updatedUser.ID(),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	var updatedUserDTO insertedUserDTO
+
+	err = tx.GetContext(ctx, &updatedUserDTO, `SELECT id, username, password_hash, created_at, display_name, avatar, header, note FROM user WHERE id = ?`, updatedUser.ID())
+	if err != nil {
+		return nil, err
+	}
+
+	updateUser, err := user.ReconstructUser(updatedUserDTO.ID, updatedUserDTO.Username, updatedUserDTO.PasswordHash, updatedUserDTO.CreatedAt, updatedUserDTO.DisplayName, updatedUserDTO.Note, updatedUserDTO.Avatar, updatedUserDTO.Header)
+	if err != nil {
+		return nil, err
+	}
+
+	return updateUser, nil
 }

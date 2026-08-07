@@ -17,3 +17,10 @@ type PostUsersRequest struct {
 type GetUserRequest struct {
 	Username string `json:"username"`
 }
+
+type UpdateUserRequest struct {
+	DisplayName string `json:"display_name"`
+	Note        string `json:"note"`
+	Avatar      string `json:"avatar"`
+	Header      string `json:"header"`
+}

@@ -15,4 +15,6 @@ type User interface {
 	// ユーザーを新規作成して保存する
 	// 保存に成功した場合は保存したユーザーを返す
 	Insert(ctx context.Context, pendingUser *user.PendingUser) (*user.User, error)
+
+	Update(ctx context.Context, user *user.User) (*user.User, error)
 }

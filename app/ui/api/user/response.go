@@ -63,3 +63,17 @@ func toGetUserResponse(user *query.User) *GetUserResponse {
 		Header:         "",
 	}
 }
+
+func toUpdateUserResponse(user *user.User) *PostUsersResponse {
+	return &PostUsersResponse{
+		ID:             user.ID(),
+		Username:       user.Username(),
+		DisplayName:    user.DisplayName(),
+		CreatedAt:      user.CreatedAt().Format("2006-01-02T15:04:05.000Z"),
+		FollowersCount: 0,
+		FollowingCount: 0,
+		Note:           user.Note(),
+		Avatar:         user.Avatar(),
+		Header:         user.Header(),
+	}
+}

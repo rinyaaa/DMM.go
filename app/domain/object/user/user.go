@@ -25,11 +25,15 @@ type User struct {
 	username     string
 	passwordHash string
 	createdAt    time.Time
+	displayName  string
+	note         string
+	avatar       string
+	header       string
 }
 
 // ReconstructUser で User を再構築する
 // RepositoryでDBからロードする場合にこちらのファクトリメソッドを使うこと
-func ReconstructUser(id uint64, username, passwordHash string, createdAt time.Time) (*User, error) {
+func ReconstructUser(id uint64, username, passwordHash string, createdAt time.Time, displayName, note string, avatar string, header string) (*User, error) {
 	user := &User{}
 
 	if err := user.SetID(id); err != nil {
@@ -45,6 +49,22 @@ func ReconstructUser(id uint64, username, passwordHash string, createdAt time.Ti
 	}
 
 	if err := user.SetCreatedAt(createdAt); err != nil {
+		return nil, err
+	}
+
+	if err := user.SetDisplayName(displayName); err != nil {
+		return nil, err
+	}
+
+	if err := user.SetNote(note); err != nil {
+		return nil, err
+	}
+
+	if err := user.SetAvatar(avatar); err != nil {
+		return nil, err
+	}
+
+	if err := user.SetHeader(header); err != nil {
 		return nil, err
 	}
 
@@ -122,6 +142,26 @@ func (u *User) SetCreatedAt(createdAt time.Time) error {
 	return nil
 }
 
+func (u *User) SetDisplayName(displayName string) error {
+	u.displayName = displayName
+	return nil
+}
+
+func (u *User) SetNote(note string) error {
+	u.note = note
+	return nil
+}
+
+func (u *User) SetAvatar(avatar string) error {
+	u.avatar = avatar
+	return nil
+}
+
+func (u *User) SetHeader(header string) error {
+	u.header = header
+	return nil
+}
+
 func (u *User) ID() uint64 {
 	return u.id
 }
@@ -136,4 +176,20 @@ func (u *User) PasswordHash() string {
 
 func (u *User) CreatedAt() time.Time {
 	return u.createdAt
+}
+
+func (u *User) DisplayName() string {
+	return u.displayName
+}
+
+func (u *User) Note() string {
+	return u.note
+}
+
+func (u *User) Avatar() string {
+	return u.avatar
+}
+
+func (u *User) Header() string {
+	return u.header
 }

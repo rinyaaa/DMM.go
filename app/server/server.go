@@ -62,6 +62,7 @@ func Run(db *sqlx.DB) error {
 		transactor,
 	)
 	userGetUsecase := user.NewGetUserUseCase(userQueryService)
+	updateUserUseCase := user.NewUpdateUserUseCase(userRepo, transactor)
 	loginUseCase := auth.NewLoginUseCase(authQueryService)
 	yweetPostUseCase := yweet.NewPostYweetUseCase(
 		yweetRepo,
@@ -73,7 +74,7 @@ func Run(db *sqlx.DB) error {
 	publicTimelineUseCase := timeline.NewPublicTimelineUseCase(timelinesQueryService)
 
 	// Handler
-	userHandler := api_user.NewUserHandler(userCreateUseCase, userGetUsecase)
+	userHandler := api_user.NewUserHandler(userCreateUseCase, userGetUsecase, updateUserUseCase)
 	authHandler := api_auth.NewAuthHandler(loginUseCase)
 	yweetHandler := api_yweet.NewYweetHandler(yweetPostUseCase, yweetGetUseCase)
 	timelinesHandler := timelines.NewTimelinesHandler(publicTimelineUseCase)
@@ -103,6 +104,7 @@ func Run(db *sqlx.DB) error {
 		r.Route("/users", func(r chi.Router) {
 			r.Post("/", userHandler.SignUp)
 			r.Get("/{username}", userHandler.GetUser)
+			r.Patch("/update_credentials", userHandler.UpdateUser)
 		})
 
 		// yweet関連
